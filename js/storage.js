@@ -53,7 +53,8 @@
       theme: 'paper',
       divinationMode: 'ritual',
       fontSize: 'md',
-      fastAnim: false
+      fastAnim: false,
+      soundEnabled: true
     };
   }
 

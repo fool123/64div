@@ -53,6 +53,16 @@
             <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="开关掷钱音效" aria-label="开关掷钱音效" aria-pressed="true">
+          <svg class="sound-icon-on" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M3.5 8v4h3.2L11 15.5v-11L6.7 8H3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M13.8 7.2a4 4 0 0 1 0 5.6M15.8 5.2a6.8 6.8 0 0 1 0 9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="sound-icon-off" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M3.5 8v4h3.2L11 15.5v-11L6.7 8H3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M13.5 7.5l4 5M17.5 7.5l-4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="icon-btn" id="themeToggleBtn" title="切换宣纸 / 玄墨主题" aria-label="切换明暗主题">
           <svg class="theme-icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
@@ -153,18 +163,115 @@
               </div>
 
               <div class="coin-stage" id="coinStage" aria-live="polite">
+                <!-- 汉五铢钱可复用矢量纹样定义（外圆内方、穿郭鲜明、右五左铢小篆、背面素背双郭） -->
+                <svg class="coin-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                  <defs>
+                    <radialGradient id="wuzhuFrontMetal" cx="34%" cy="28%" r="72%">
+                      <stop offset="0%" stop-color="#D7B46E"/>
+                      <stop offset="46%" stop-color="#A88243"/>
+                      <stop offset="82%" stop-color="#76582B"/>
+                      <stop offset="100%" stop-color="#563E1C"/>
+                    </radialGradient>
+                    <radialGradient id="wuzhuFrontRim" cx="30%" cy="25%" r="75%">
+                      <stop offset="0%" stop-color="#E7CA8A"/>
+                      <stop offset="55%" stop-color="#B9914C"/>
+                      <stop offset="100%" stop-color="#694C23"/>
+                    </radialGradient>
+                    <radialGradient id="wuzhuBackMetal" cx="36%" cy="30%" r="72%">
+                      <stop offset="0%" stop-color="#9A8864"/>
+                      <stop offset="52%" stop-color="#6F6044"/>
+                      <stop offset="88%" stop-color="#4D432E"/>
+                      <stop offset="100%" stop-color="#3A3222"/>
+                    </radialGradient>
+                    <radialGradient id="wuzhuPatina" cx="68%" cy="72%" r="55%">
+                      <stop offset="0%" stop-color="#56725D" stop-opacity="0.34"/>
+                      <stop offset="65%" stop-color="#4A6250" stop-opacity="0.12"/>
+                      <stop offset="100%" stop-color="#4A6250" stop-opacity="0"/>
+                    </radialGradient>
+
+                    <!-- 正面（阳 · 1）：汉五铢（右「五」左「銖」小篆，外圆内方穿郭鲜明） -->
+                    <g id="wuzhu-obverse">
+                      <!-- 外圆内方钱体底盘（evenodd 真实镂空方穿，无 mask 兼容性隐患） -->
+                      <path fill-rule="evenodd" d="M60 3 A57 57 0 1 0 60 117 A57 57 0 1 0 60 3 Z M44 44 H76 V76 H44 Z" fill="url(#wuzhuFrontMetal)"/>
+                      <path fill-rule="evenodd" d="M60 3 A57 57 0 1 0 60 117 A57 57 0 1 0 60 3 Z M44 44 H76 V76 H44 Z" fill="url(#wuzhuPatina)"/>
+                      <!-- 铸造古朴细纹环 -->
+                      <circle cx="60" cy="60" r="47.5" fill="none" stroke="#4D3718" stroke-width="1" opacity="0.45"/>
+                      <!-- 外郭（厚实圆廓） -->
+                      <circle cx="60" cy="60" r="53" fill="none" stroke="url(#wuzhuFrontRim)" stroke-width="6.5"/>
+                      <circle cx="60" cy="60" r="56.2" fill="none" stroke="#3F2B11" stroke-width="1.3"/>
+                      <circle cx="60" cy="60" r="49.5" fill="none" stroke="#F0D89E" stroke-width="0.9" opacity="0.55"/>
+                      <!-- 内穿方郭（汉武帝/宣帝五铢标志性穿廓） -->
+                      <rect x="41.5" y="41.5" width="37" height="37" rx="1.5" fill="none" stroke="url(#wuzhuFrontRim)" stroke-width="4.2"/>
+                      <rect x="40" y="40" width="40" height="40" rx="1.8" fill="none" stroke="#463115" stroke-width="1" opacity="0.6"/>
+                      <rect x="43.8" y="43.8" width="32.4" height="32.4" rx="1" fill="none" stroke="#2D1F0C" stroke-width="1.2"/>
+
+                      <!-- 右侧小篆「五」：上下两横 + 西汉经典交股微曲双弧 -->
+                      <g fill="none" stroke="#F1D99C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32" transform="translate(-0.7,-0.7)">
+                        <path d="M84 42 H101 M84 78 H101 M87 42 C89 53 96 67 98 78 M98 42 C96 53 89 67 87 78"/>
+                      </g>
+                      <g fill="none" stroke="#3A250C" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M84 42 H101"/>
+                        <path d="M84 78 H101"/>
+                        <path d="M87 42 C89 53 96 67 98 78"/>
+                        <path d="M98 42 C96 53 89 67 87 78"/>
+                      </g>
+                      <g fill="none" stroke="#E4C47D" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+                        <path d="M84 42 H101 M84 78 H101 M87 42 C89 53 96 67 98 78 M98 42 C96 53 89 67 87 78"/>
+                      </g>
+
+                      <!-- 左侧小篆「銖」：金（箭镞头三角顶 + 四点/双横） + 朱（方圆折头 + 双曲足） -->
+                      <g fill="none" stroke="#F1D99C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.3" transform="translate(-0.6,-0.6)">
+                        <path d="M16.5 49 L21.8 40 L27 49 M21.8 43.5 V76.5 M17.8 55.5 H25.8 M17.8 63.5 H25.8 M18.2 69.5 L17.2 74 M25.4 69.5 L26.4 74 M16.8 77.5 H26.8"/>
+                        <path d="M30 43.5 C30.3 49 38.2 49 38.5 43.5 M34.2 39.5 V78.5 M29.5 56 H38.8 M34.2 61.5 C32.3 67.5 30.6 72.5 29.8 77.5 M34.2 61.5 C36.1 67.5 37.8 72.5 38.6 77.5"/>
+                      </g>
+                      <g fill="none" stroke="#3A250C" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 金字旁 -->
+                        <path d="M16.5 49 L21.8 40 L27 49"/>
+                        <path d="M21.8 43.5 V76.5"/>
+                        <path d="M17.8 55.5 H25.8"/>
+                        <path d="M17.8 63.5 H25.8"/>
+                        <path d="M18.2 69.5 L17.2 74"/>
+                        <path d="M25.4 69.5 L26.4 74"/>
+                        <path d="M16.8 77.5 H26.8"/>
+                        <!-- 朱字右部 -->
+                        <path d="M30 43.5 C30.3 49 38.2 49 38.5 43.5"/>
+                        <path d="M34.2 39.5 V78.5"/>
+                        <path d="M29.5 56 H38.8"/>
+                        <path d="M34.2 61.5 C32.3 67.5 30.6 72.5 29.8 77.5"/>
+                        <path d="M34.2 61.5 C36.1 67.5 37.8 72.5 38.6 77.5"/>
+                      </g>
+                      <g fill="none" stroke="#E4C47D" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" opacity="0.68">
+                        <path d="M16.5 49 L21.8 40 L27 49 M21.8 43.5 V76.5 M17.8 55.5 H25.8 M17.8 63.5 H25.8 M16.8 77.5 H26.8"/>
+                        <path d="M30 43.5 C30.3 49 38.2 49 38.5 43.5 M34.2 39.5 V78.5 M29.5 56 H38.8 M34.2 61.5 C32.3 67.5 30.6 72.5 29.8 77.5 M34.2 61.5 C36.1 67.5 37.8 72.5 38.6 77.5"/>
+                      </g>
+                    </g>
+
+                    <!-- 背面（阴 · 0）：汉五铢经典素背双郭（外郭 + 方穿郭，无铭文，古铜包浆微黯） -->
+                    <g id="wuzhu-reverse">
+                      <path fill-rule="evenodd" d="M60 3 A57 57 0 1 0 60 117 A57 57 0 1 0 60 3 Z M44 44 H76 V76 H44 Z" fill="url(#wuzhuBackMetal)"/>
+                      <path fill-rule="evenodd" d="M60 3 A57 57 0 1 0 60 117 A57 57 0 1 0 60 3 Z M44 44 H76 V76 H44 Z" fill="url(#wuzhuPatina)"/>
+                      <!-- 素背外郭 -->
+                      <circle cx="60" cy="60" r="53" fill="none" stroke="#8C7B5A" stroke-width="6.5"/>
+                      <circle cx="60" cy="60" r="56.2" fill="none" stroke="#2B2418" stroke-width="1.3"/>
+                      <circle cx="60" cy="60" r="49.4" fill="none" stroke="#C8B792" stroke-width="0.85" opacity="0.4"/>
+                      <circle cx="60" cy="60" r="47.5" fill="none" stroke="#2D2619" stroke-width="0.9" opacity="0.5"/>
+                      <!-- 素背内穿双郭 -->
+                      <rect x="40.5" y="40.5" width="39" height="39" rx="1.6" fill="none" stroke="#8C7B5A" stroke-width="5"/>
+                      <rect x="38.4" y="38.4" width="43.2" height="43.2" rx="2" fill="none" stroke="#2C2518" stroke-width="1" opacity="0.55"/>
+                      <rect x="43.6" y="43.6" width="32.8" height="32.8" rx="1" fill="none" stroke="#1E180F" stroke-width="1.3"/>
+                      <!-- 素背极淡古铸砂砾感微环 -->
+                      <circle cx="60" cy="60" r="34" fill="none" stroke="#B6A583" stroke-width="0.6" stroke-dasharray="2 5" opacity="0.22"/>
+                    </g>
+                  </defs>
+                </svg>
+
                 <div class="coin-slot" data-coin="0">
                   <div class="bronze-coin" id="coin0">
                     <div class="coin-face coin-front">
-                      <span class="coin-ring"></span>
-                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
-                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-obverse"/></svg>
                     </div>
                     <div class="coin-face coin-back">
-                      <span class="coin-ring"></span>
-                      <span class="coin-back-mark">背</span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-reverse"/></svg>
                     </div>
                   </div>
                   <span class="coin-caption" id="coinCaption0">待掷</span>
@@ -173,15 +280,10 @@
                 <div class="coin-slot" data-coin="1">
                   <div class="bronze-coin" id="coin1">
                     <div class="coin-face coin-front">
-                      <span class="coin-ring"></span>
-                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
-                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-obverse"/></svg>
                     </div>
                     <div class="coin-face coin-back">
-                      <span class="coin-ring"></span>
-                      <span class="coin-back-mark">背</span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-reverse"/></svg>
                     </div>
                   </div>
                   <span class="coin-caption" id="coinCaption1">待掷</span>
@@ -190,15 +292,10 @@
                 <div class="coin-slot" data-coin="2">
                   <div class="bronze-coin" id="coin2">
                     <div class="coin-face coin-front">
-                      <span class="coin-ring"></span>
-                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
-                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-obverse"/></svg>
                     </div>
                     <div class="coin-face coin-back">
-                      <span class="coin-ring"></span>
-                      <span class="coin-back-mark">背</span>
-                      <span class="coin-hole"></span>
+                      <svg class="coin-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#wuzhu-reverse"/></svg>
                     </div>
                   </div>
                   <span class="coin-caption" id="coinCaption2">待掷</span>
@@ -206,7 +303,7 @@
               </div>
 
               <div class="toss-readout" id="tossReadout">
-                三枚铜钱：正面（通宝字面）为阳（1），背面为阴（0）。三阳老阳（○）、三阴老阴（×）为变爻。
+                三枚汉五铢钱：正面（右五左铢）为阳（1），素背为阴（0）。三阳老阳（○）、三阴老阴（×）为变爻。
               </div>
 
               <div class="ritual-actions">
@@ -424,13 +521,21 @@
           <button type="button" class="tweak-pill" data-tweak-speed="fast">迅捷</button>
         </div>
       </div>
+      <div class="tweak-row">
+        <span class="tweak-label">掷钱音效</span>
+        <div class="tweak-pills">
+          <button type="button" class="tweak-pill" data-tweak-sound="on">开启</button>
+          <button type="button" class="tweak-pill" data-tweak-sound="off">静音</button>
+        </div>
+      </div>
     </div>
   </aside>
 
-  <!-- 顺序加载数据、引擎、存储与交互脚本（支持直接双击 file:// 打开） -->
+  <!-- 顺序加载数据、引擎、存储、音效与交互脚本（支持直接双击 file:// 打开） -->
   <script src="data/hexagrams.js"></script>
   <script src="js/iching-engine.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

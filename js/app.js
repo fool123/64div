@@ -6,6 +6,12 @@
 
   const Engine = window.IChingEngine;
   const Storage = window.DivinationStorage;
+  const Sound = window.CoinSound || {
+    playCoinToss: function () {},
+    playInstantCast: function () {},
+    playChangingChime: function () {},
+    setEnabled: function () {}
+  };
   const store = Storage.createStore();
 
   const POSITION_LABELS = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
@@ -35,6 +41,7 @@
     openUserModalBtn: document.getElementById('openUserModalBtn'),
     currentUserSeal: document.getElementById('currentUserSeal'),
     currentUserName: document.getElementById('currentUserName'),
+    soundToggleBtn: document.getElementById('soundToggleBtn'),
     themeToggleBtn: document.getElementById('themeToggleBtn'),
 
     viewDivination: document.getElementById('viewDivination'),
@@ -162,9 +169,16 @@
   // ==================== 主题与偏好设置 ====================
   function applyPreferences() {
     const prefs = store.getPreferences();
+    const soundOn = prefs.soundEnabled !== false;
     document.documentElement.setAttribute('data-theme', prefs.theme || 'paper');
     document.documentElement.setAttribute('data-fontsize', prefs.fontSize || 'md');
     document.documentElement.setAttribute('data-speed', prefs.fastAnim ? 'fast' : 'normal');
+    document.documentElement.setAttribute('data-sound', soundOn ? 'on' : 'off');
+    if (el.soundToggleBtn) {
+      el.soundToggleBtn.setAttribute('aria-pressed', String(soundOn));
+      el.soundToggleBtn.title = soundOn ? '掷钱音效已开启（点击静音）' : '掷钱音效已静音（点击开启）';
+    }
+    Sound.setEnabled(soundOn);
 
     appState.mode = prefs.divinationMode || 'ritual';
     syncModeButtons();
@@ -190,6 +204,10 @@
     document.querySelectorAll('[data-tweak-speed]').forEach(function (b) {
       const val = prefs.fastAnim ? 'fast' : 'normal';
       b.classList.toggle('is-active', b.getAttribute('data-tweak-speed') === val);
+    });
+    document.querySelectorAll('[data-tweak-sound]').forEach(function (b) {
+      const val = prefs.soundEnabled !== false ? 'on' : 'off';
+      b.classList.toggle('is-active', b.getAttribute('data-tweak-sound') === val);
     });
   }
 
@@ -298,6 +316,7 @@
     appState.ritualQuestion = clean;
 
     if (appState.mode === 'instant') {
+      Sound.playInstantCast();
       const tosses = Engine.generateSixTosses();
       completeDivination(tosses, clean, 'instant');
     } else {
@@ -312,7 +331,7 @@
     appState.isTossing = false;
 
     el.ritualQuestionText.textContent = question || '静心默占（未留所求之事）';
-    el.tossReadout.innerHTML = '三枚铜钱：正面（通宝字面）为阳（1），背面为阴（0）。三阳老阳（○）、三阴老阴（×）为变爻。';
+    el.tossReadout.innerHTML = '三枚汉五铢钱：正面（右五左铢）为阳（1），素背为阴（0）。三阳老阳（○）、三阴老阴（×）为变爻。';
 
     el.coins.forEach(function (coin, idx) {
       coin.classList.remove('is-tossing', 'is-yang', 'is-yin');
@@ -384,7 +403,8 @@
     const fast = store.getPreferences().fastAnim;
     const duration = fast ? 360 : 800;
 
-    el.tossReadout.textContent = '铜钱落盘中…';
+    Sound.playCoinToss(fast);
+    el.tossReadout.textContent = '汉五铢钱落盘中…';
 
     el.coins.forEach(function (coin, cIdx) {
       coin.classList.remove('is-tossing', 'is-yang', 'is-yin');
@@ -404,12 +424,16 @@
         coin.classList.remove('is-tossing');
         coin.style.animationDelay = '';
         coin.classList.add(isYangFace ? 'is-yang' : 'is-yin');
-        el.coinCaptions[cIdx].textContent = isYangFace ? '阳（正面 · 1）' : '阴（背面 · 0）';
+        el.coinCaptions[cIdx].textContent = isYangFace ? '阳（五铢正面 · 1）' : '阴（素背 · 0）';
         el.coinCaptions[cIdx].className = 'coin-caption ' + (isYangFace ? 'is-yang' : 'is-yin');
       });
 
       appState.ritualTosses.push(toss);
       appState.isTossing = false;
+
+      if (toss.isChanging) {
+        Sound.playChangingChime();
+      }
 
       const changeHint = toss.isChanging ? ' · <strong>变爻（' + toss.mark + '）</strong>' : ' · 静爻';
       el.tossReadout.innerHTML =
@@ -428,6 +452,7 @@
 
   function finishRemainingTosses() {
     if (appState.isTossing || appState.ritualTosses.length >= 6) return;
+    Sound.playInstantCast();
     while (appState.ritualTosses.length < 6) {
       appState.ritualTosses.push(Engine.tossThreeCoins());
     }
@@ -870,6 +895,13 @@
     el.homeSwitchUserBtn.addEventListener('click', function () { openUserModal(false); });
     el.historySwitchUserBtn.addEventListener('click', function () { openUserModal(false); });
 
+    el.soundToggleBtn.addEventListener('click', function () {
+      const next = store.getPreferences().soundEnabled === false;
+      store.updatePreferences({ soundEnabled: next });
+      applyPreferences();
+      showToast(next ? '已开启掷钱音效' : '已静音掷钱音效');
+    });
+
     el.themeToggleBtn.addEventListener('click', function () {
       const currentTheme = store.getPreferences().theme;
       store.updatePreferences({ theme: currentTheme === 'paper' ? 'ink' : 'paper' });
@@ -1169,6 +1201,12 @@
     document.querySelectorAll('[data-tweak-speed]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         store.updatePreferences({ fastAnim: btn.getAttribute('data-tweak-speed') === 'fast' });
+        applyPreferences();
+      });
+    });
+    document.querySelectorAll('[data-tweak-sound]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        store.updatePreferences({ soundEnabled: btn.getAttribute('data-tweak-sound') === 'on' });
         applyPreferences();
       });
     });

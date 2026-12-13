@@ -327,6 +327,9 @@ button {
 
 html[data-theme="paper"] .theme-icon-sun { display: none; }
 html[data-theme="ink"] .theme-icon-moon { display: none; }
+html[data-sound="on"] .sound-icon-off { display: none; }
+html[data-sound="off"] .sound-icon-on { display: none; }
+html[data-sound="off"] #soundToggleBtn { color: var(--ink-muted); }
 
 /* ==================== 主体容器与视图切换 ==================== */
 .app-main {
@@ -875,6 +878,14 @@ html[data-theme="ink"] .theme-icon-moon { display: none; }
   100% { transform: translateY(0) rotateX(var(--target-rot, 1080deg)) rotateZ(0deg) scale(1); }
 }
 
+.coin-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .coin-face {
   position: absolute;
   inset: 0;
@@ -883,77 +894,17 @@ html[data-theme="ink"] .theme-icon-moon { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow:
-    inset 0 2px 5px rgba(255, 232, 185, 0.45),
-    inset 0 -3px 6px rgba(56, 28, 4, 0.55),
-    0 8px 18px rgba(31, 20, 8, 0.24);
+  filter: drop-shadow(0 8px 14px rgba(31, 20, 8, 0.28));
 }
 
-/* 背面（阳 = 1）：古铜通宝面 */
-.coin-front {
-  background: radial-gradient(circle at 35% 30%, #E0B262 0%, #B4792B 58%, #7F4C13 100%);
-  border: 3px solid #6E3E0E;
-  color: #422205;
-}
-
-/* 字面（阴 = 0）：古铜暗纹背 */
 .coin-back {
-  background: radial-gradient(circle at 35% 30%, #AE8A59 0%, #7C5C36 62%, #4E371E 100%);
-  border: 3px solid #4A331A;
-  color: #EAD2A8;
   transform: rotateX(180deg);
 }
 
-.coin-ring {
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(66, 34, 5, 0.45);
-}
-
-.coin-back .coin-ring {
-  border-color: rgba(234, 210, 168, 0.35);
-}
-
-.coin-hole {
-  position: relative;
-  z-index: 2;
-  width: 24%;
-  height: 24%;
-  background: var(--bg-inset);
-  border: 2px solid #6B3C0E;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-.coin-chars-v,
-.coin-chars-h {
-  position: absolute;
-  inset: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0;
-  pointer-events: none;
-}
-
-.coin-chars-v {
-  flex-direction: column;
-}
-
-.coin-chars-h {
-  flex-direction: row;
-}
-
-.coin-back-mark {
-  position: absolute;
-  top: 10px;
-  font-family: var(--font-serif);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  opacity: 0.85;
+.coin-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .coin-caption {
