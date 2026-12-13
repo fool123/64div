@@ -1,0 +1,12 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+
+# Unity generated metadata (if opened inside Unity Assets/)
+*.meta
+
+# Local backup exports
+周易卦录_*.json

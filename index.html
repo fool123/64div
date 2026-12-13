@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-fontsize="md">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>周易六十四卦 · 铜钱取爻占卜</title>
+  <meta name="description" content="周易六十四卦网页端铜钱取爻占卜小程序，支持逐爻摇钱与一键起卦、0-6变爻断辞与多用户独立占卜记录保存。">
+  <meta property="og:title" content="周易六十四卦 · 铜钱取爻占卜">
+  <meta property="og:description" content="三枚铜钱自初爻至上爻六掷成卦，支持本卦之卦对照解读与多用户占卜记录保存。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239E4B0A'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23FAF7F0'/%3E%3Cpath d='M32 10 A22 22 0 0 1 32 54 A11 11 0 0 1 32 32 A11 11 0 0 0 32 10 Z' fill='%231F1B17'/%3E%3Ccircle cx='32' cy='21' r='3.5' fill='%23FAF7F0'/%3E%3Ccircle cx='32' cy='43' r='3.5' fill='%231F1B17'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="返回起卦主页">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M18 2 A16 16 0 0 1 18 34 A8 8 0 0 1 18 18 A8 8 0 0 0 18 2 Z" fill="currentColor"/>
+            <circle cx="18" cy="10" r="2.3" fill="var(--bg-surface)"/>
+            <circle cx="18" cy="26" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">周易六十四卦</span>
+          <span class="brand-sub">铜钱取爻 · 变爻断辞</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" role="tablist" aria-label="主功能导航">
+        <button type="button" class="nav-tab is-active" id="navDivination" role="tab" aria-selected="true" data-view="divination">
+          起卦问事
+        </button>
+        <button type="button" class="nav-tab" id="navHistory" role="tab" aria-selected="false" data-view="history">
+          占卜记录
+          <span class="nav-badge" id="historyCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="user-pill" id="openUserModalBtn" title="切换或管理用户档案">
+          <span class="user-seal" id="currentUserSeal">默</span>
+          <span class="user-pill-name" id="currentUserName">默认问卦人</span>
+          <svg class="chevron-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="切换宣纸 / 玄墨主题" aria-label="切换明暗主题">
+          <svg class="theme-icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M15.7 4.3l-1.6 1.6M5.9 14.1l-1.6 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== 视图一：起卦问事 ==================== -->
+    <section id="viewDivination" class="view-section is-visible" aria-labelledby="navDivination">
+
+      <!-- 阶段 1：静心启卦（入口主界面） -->
+      <div id="stageHome" class="stage-panel is-active">
+        <div class="altar-hero">
+          <div class="bagua-ring-bg" aria-hidden="true">
+            <span class="trigram-mark t-n">☰</span>
+            <span class="trigram-mark t-ne">☱</span>
+            <span class="trigram-mark t-e">☲</span>
+            <span class="trigram-mark t-se">☳</span>
+            <span class="trigram-mark t-s">☷</span>
+            <span class="trigram-mark t-sw">☶</span>
+            <span class="trigram-mark t-w">☵</span>
+            <span class="trigram-mark t-nw">☴</span>
+          </div>
+
+          <div class="altar-card">
+            <div class="altar-kicker">
+              <span class="seal-tag">大衍铜钱法</span>
+              <span class="dot-sep">·</span>
+              <span>当前问卦人：<strong id="homeUserName">默认问卦人</strong></span>
+              <button type="button" class="text-link-btn" id="homeSwitchUserBtn">切换</button>
+            </div>
+
+            <h1 class="altar-title">诚心问事，三钱起卦</h1>
+            <p class="altar-desc">
+              以三枚铜钱自初爻至上爻六掷成卦，依变爻多寡取本卦、之卦爻辞与大象小象断之。每次占卜均归档至当前用户的专属卦录。
+            </p>
+
+            <div class="mode-switch-wrap">
+              <span class="mode-switch-label">起卦方式</span>
+              <div class="segmented-control" role="radiogroup" aria-label="起卦方式选择">
+                <button type="button" class="seg-btn is-selected" data-mode="ritual" aria-checked="true" role="radio">
+                  逐爻摇钱
+                  <span class="seg-hint">六次掷钱仪式</span>
+                </button>
+                <button type="button" class="seg-btn" data-mode="instant" aria-checked="false" role="radio">
+                  一键起卦
+                  <span class="seg-hint">即刻成卦断辞</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="altar-cta-row">
+              <button type="button" class="btn-primary btn-ritual-start" id="startDivinationBtn">
+                <span class="btn-seal-dot" aria-hidden="true">占</span>
+                <span>开始占卜</span>
+              </button>
+              <button type="button" class="btn-secondary" id="homeOpenHistoryBtn">
+                查阅过往卦录
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 近期占卜快捷预览 -->
+        <div id="homeRecentSection" class="home-recent is-hidden">
+          <div class="section-header-row">
+            <h2 class="section-eyebrow">近期问卦 · <span id="homeRecentUserLabel">默认问卦人</span></h2>
+            <button type="button" class="text-link-btn" id="homeViewAllHistoryBtn">查看全部记录 →</button>
+          </div>
+          <div id="homeRecentGrid" class="recent-grid"></div>
+        </div>
+      </div>
+
+      <!-- 阶段 2：逐爻摇钱仪式界面 -->
+      <div id="stageRitual" class="stage-panel">
+        <div class="ritual-shell">
+          <div class="ritual-header">
+            <div class="question-banner">
+              <span class="banner-label">所求之事</span>
+              <p class="banner-text" id="ritualQuestionText">静心默占</p>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" id="cancelRitualBtn">放弃此次起卦</button>
+          </div>
+
+          <div class="ritual-grid">
+            <!-- 左侧：铜钱案台 -->
+            <div class="coin-table-card">
+              <div class="coin-step-header">
+                <span class="step-pill" id="ritualStepPill">第 1 / 6 爻 · 初爻</span>
+                <span class="step-sub" id="ritualStepHint">自下而上，静念所求，点击掷钱或按空格键</span>
+              </div>
+
+              <div class="coin-stage" id="coinStage" aria-live="polite">
+                <div class="coin-slot" data-coin="0">
+                  <div class="bronze-coin" id="coin0">
+                    <div class="coin-face coin-front">
+                      <span class="coin-ring"></span>
+                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
+                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
+                      <span class="coin-hole"></span>
+                    </div>
+                    <div class="coin-face coin-back">
+                      <span class="coin-ring"></span>
+                      <span class="coin-back-mark">背</span>
+                      <span class="coin-hole"></span>
+                    </div>
+                  </div>
+                  <span class="coin-caption" id="coinCaption0">待掷</span>
+                </div>
+
+                <div class="coin-slot" data-coin="1">
+                  <div class="bronze-coin" id="coin1">
+                    <div class="coin-face coin-front">
+                      <span class="coin-ring"></span>
+                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
+                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
+                      <span class="coin-hole"></span>
+                    </div>
+                    <div class="coin-face coin-back">
+                      <span class="coin-ring"></span>
+                      <span class="coin-back-mark">背</span>
+                      <span class="coin-hole"></span>
+                    </div>
+                  </div>
+                  <span class="coin-caption" id="coinCaption1">待掷</span>
+                </div>
+
+                <div class="coin-slot" data-coin="2">
+                  <div class="bronze-coin" id="coin2">
+                    <div class="coin-face coin-front">
+                      <span class="coin-ring"></span>
+                      <span class="coin-chars-v"><span>通</span><span>宝</span></span>
+                      <span class="coin-chars-h"><span>乾</span><span>隆</span></span>
+                      <span class="coin-hole"></span>
+                    </div>
+                    <div class="coin-face coin-back">
+                      <span class="coin-ring"></span>
+                      <span class="coin-back-mark">背</span>
+                      <span class="coin-hole"></span>
+                    </div>
+                  </div>
+                  <span class="coin-caption" id="coinCaption2">待掷</span>
+                </div>
+              </div>
+
+              <div class="toss-readout" id="tossReadout">
+                三枚铜钱：正面（通宝字面）为阳（1），背面为阴（0）。三阳老阳（○）、三阴老阴（×）为变爻。
+              </div>
+
+              <div class="ritual-actions">
+                <button type="button" class="btn-primary btn-toss" id="tossCoinBtn">
+                  掷第一爻（初爻）
+                </button>
+                <button type="button" class="btn-ghost" id="finishRestTossBtn">
+                  余爻一键成卦
+                </button>
+              </div>
+            </div>
+
+            <!-- 右侧：实时生成的六爻卦柱 -->
+            <div class="live-hexagram-card">
+              <div class="live-hex-header">
+                <h2 class="card-subtitle">实时卦象</h2>
+                <span class="live-hex-order">自下而上成卦</span>
+              </div>
+              <div class="live-yao-stack" id="liveYaoStack">
+                <!-- JS 动态渲染上爻(5) 至 初爻(0) -->
+              </div>
+              <div class="yao-legend">
+                <span><i class="legend-dot is-yang"></i>阳爻</span>
+                <span><i class="legend-dot is-yin"></i>阴爻</span>
+                <span><i class="legend-dot is-changing"></i>变爻（○ 老阳 / × 老阴）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段 3：解卦结果与存档展示 -->
+      <div id="stageResult" class="stage-panel">
+        <div class="result-shell" id="resultContainer">
+          <!-- JS 动态渲染完整结果 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：占卜记录 ==================== -->
+    <section id="viewHistory" class="view-section" aria-labelledby="navHistory">
+      <div class="history-shell">
+        <div class="history-top-bar">
+          <div>
+            <div class="history-title-row">
+              <h1 class="page-heading">占卜记录</h1>
+              <span class="user-context-chip" id="historyUserChip">默认问卦人</span>
+            </div>
+            <p class="page-sub" id="historyStatsLine">共 0 条问卦记录，仅展示当前用户档案下的过往占卜</p>
+          </div>
+
+          <div class="history-top-actions">
+            <button type="button" class="btn-secondary btn-sm" id="historySwitchUserBtn">切换用户</button>
+            <button type="button" class="btn-ghost btn-sm" id="historyExportBtn">导出备份</button>
+            <button type="button" class="btn-ghost btn-sm" id="historyImportBtn">导入备份</button>
+            <button type="button" class="btn-danger-ghost btn-sm" id="historyClearBtn">清空记录</button>
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M13.8 13.8L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="historySearchInput" placeholder="搜索所求之事、卦名、爻辞或应验批注…" autocomplete="off">
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="变爻筛选">
+            <button type="button" class="filter-pill is-active" data-filter="all">全部</button>
+            <button type="button" class="filter-pill" data-filter="changing">有变爻</button>
+            <button type="button" class="filter-pill" data-filter="static">静卦（无变爻）</button>
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗一：输入所求之事 ==================== -->
+  <div class="modal-backdrop is-hidden" id="questionModal" role="dialog" aria-modal="true" aria-labelledby="questionModalTitle">
+    <div class="modal-card modal-question">
+      <div class="modal-header">
+        <div>
+          <span class="seal-tag">起卦前奏</span>
+          <h2 class="modal-title" id="questionModalTitle">请输入所求之事</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeQuestionModalBtn" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-hint">
+          占卜贵在心诚意专。请简明写下心中所惑，记录将自动保存至 <strong id="modalActiveUserLabel">默认问卦人</strong> 的个人卦录中。
+        </p>
+
+        <label class="field-label" for="questionTextarea">所占事项</label>
+        <textarea
+          id="questionTextarea"
+          class="textarea-field"
+          rows="3"
+          maxlength="200"
+          placeholder="例如：近期是否有换工作的契机？ / 此次合作前景如何？"
+        ></textarea>
+        <div class="textarea-meta">
+          <div class="quick-prompts" aria-label="常见问事方向">
+            <button type="button" class="prompt-chip" data-prompt="近期事业发展与抉择如何？">事业抉择</button>
+            <button type="button" class="prompt-chip" data-prompt="此事推进是否顺利，当如何应对？">事务成败</button>
+            <button type="button" class="prompt-chip" data-prompt="这段关系接下来的走向如何？">人际情缘</button>
+            <button type="button" class="prompt-chip" data-prompt="近来学业与进修应注意何事？">学业进修</button>
+          </div>
+          <span class="char-counter" id="questionCharCount">0 / 200</span>
+        </div>
+
+        <div class="modal-user-bar">
+          <span>归档用户：<strong id="modalArchiveUserName">默认问卦人</strong></span>
+          <button type="button" class="text-link-btn" id="modalSwitchUserBtn">切换或新建用户</button>
+        </div>
+
+        <p class="field-error is-hidden" id="questionErrorText"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="skipQuestionBtn">默占（不留字）</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-secondary" id="cancelQuestionBtn">取消</button>
+          <button type="button" class="btn-primary" id="confirmQuestionBtn">开始掷钱起卦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗二：多用户档案与备份管理 ==================== -->
+  <div class="modal-backdrop is-hidden" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal-card modal-users">
+      <div class="modal-header">
+        <div>
+          <span class="seal-tag">多用户卦录</span>
+          <h2 class="modal-title" id="userModalTitle">用户档案管理</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeUserModalBtn" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-hint">
+          不同用户的占卜记录彼此独立存储于本机浏览器。点击即可切换当前问卦人，随时回看各自的过往卦录。
+        </p>
+
+        <form id="createUserForm" class="create-user-row">
+          <input type="text" id="newUserNameInput" class="text-field" maxlength="20" placeholder="输入新用户昵称（如：清风、明月）" autocomplete="off">
+          <button type="submit" class="btn-primary btn-sm">新建并切换</button>
+        </form>
+        <p class="field-error is-hidden" id="userFormError"></p>
+
+        <div class="user-list" id="userProfileList">
+          <!-- JS 动态渲染用户列表 -->
+        </div>
+
+        <div class="backup-panel">
+          <div class="backup-info">
+            <strong>数据备份与迁移</strong>
+            <span>支持导出 JSON 备份文件，换设备或浏览器时导入即可恢复历史卦录。</span>
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn-secondary btn-xs" id="exportCurrentUserBtn">导出当前用户</button>
+            <button type="button" class="btn-secondary btn-xs" id="exportAllUsersBtn">导出全部用户</button>
+            <button type="button" class="btn-ghost btn-xs" id="importBackupBtn">导入备份</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的文件导入控件 -->
+  <input type="file" id="backupFileInput" accept=".json,application/json" class="sr-only">
+
+  <!-- ==================== 轻提示 Toast ==================== -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- ==================== 右下角 Tweaks 调校面板 ==================== -->
+  <button type="button" class="tweaks-trigger" id="tweaksTrigger" title="界面与仪式偏好设置" aria-label="打开 Tweaks 面板" aria-expanded="false">
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+      <path d="M3 6h9M15 6h2M3 14h3M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="13.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="7.5" cy="14" r="2" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <span>Tweaks</span>
+  </button>
+
+  <aside class="tweaks-panel is-hidden" id="tweaksPanel" aria-label="界面调校面板">
+    <div class="tweaks-header">
+      <span>Tweaks</span>
+      <button type="button" class="modal-close" id="closeTweaksBtn" aria-label="收起 Tweaks">×</button>
+    </div>
+    <div class="tweaks-body">
+      <div class="tweak-row">
+        <span class="tweak-label">卷面主题</span>
+        <div class="tweak-pills">
+          <button type="button" class="tweak-pill" data-tweak-theme="paper">宣纸</button>
+          <button type="button" class="tweak-pill" data-tweak-theme="ink">玄墨</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">经文字号</span>
+        <div class="tweak-pills">
+          <button type="button" class="tweak-pill" data-tweak-size="sm">清雅</button>
+          <button type="button" class="tweak-pill" data-tweak-size="md">适中</button>
+          <button type="button" class="tweak-pill" data-tweak-size="lg">大字</button>
+        </div>
+      </div>
+      <div class="tweak-row">
+        <span class="tweak-label">掷钱节奏</span>
+        <div class="tweak-pills">
+          <button type="button" class="tweak-pill" data-tweak-speed="normal">从容</button>
+          <button type="button" class="tweak-pill" data-tweak-speed="fast">迅捷</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 顺序加载数据、引擎、存储与交互脚本（支持直接双击 file:// 打开） -->
+  <script src="data/hexagrams.js"></script>
+  <script src="js/iching-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
